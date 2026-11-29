@@ -20,7 +20,7 @@ export const PhotoColorsSchema = z
   .min(1)
   .max(CHIP_COLORS.length)
   .refine((colors) => new Set(colors.map((c) => c.color)).size === colors.length, {
-    message: "Colors must be unique",
+    error: "Colors must be unique",
   });
 
 export type PhotoColor = z.infer<typeof PhotoColorSchema>;

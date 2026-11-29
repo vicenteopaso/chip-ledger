@@ -78,13 +78,13 @@ const GameFieldsSchema = z.object({
     .min(1)
     .max(CHIP_COLORS.length)
     .refine((chips) => new Set(chips.map((chip) => chip.color)).size === chips.length, {
-      message: "Chip colors must be unique",
+      error: "Chip colors must be unique",
     }),
 });
 
 export const GameStateSchema = GameFieldsSchema.refine(
   (game) => game.count <= game.players.length,
-  { message: "Player count exceeds the player slots", path: ["count"] },
+  { error: "Player count exceeds the player slots", path: ["count"] },
 ).transform((game) => ({
   ...game,
   // Games saved with fewer slots (the first version kept six) get the missing ones, empty.
