@@ -39,6 +39,12 @@ describe("PhotoColorsSchema", () => {
     expect(PhotoColorsSchema.safeParse([{ color: "teal", issued: 1 }]).success).toBe(false);
     expect(PhotoColorsSchema.safeParse([{ color: "red", issued: 10_001 }]).success).toBe(false);
   });
+  it("REQ-0001-15: reports duplicate colors", () => {
+    const parsed = PhotoColorsSchema.safeParse([colors[0], colors[0]]);
+    expect(parsed.error?.issues).toContainEqual(
+      expect.objectContaining({ path: [], message: "Colors must be unique" }),
+    );
+  });
 });
 
 describe("buildPhotoPrompt", () => {

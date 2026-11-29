@@ -97,6 +97,23 @@ describe("GameStateSchema", () => {
     );
   });
 
+  it("REQ-0001-26: reports why a game is rejected", () => {
+    const game = defaultGame();
+    const chips = game.chips.map((chip) => ({ ...chip, color: "red" as const }));
+    const dupes = GameStateSchema.safeParse({ ...game, chips });
+    expect(dupes.error?.issues).toContainEqual(
+      expect.objectContaining({ path: ["chips"], message: "Chip colors must be unique" }),
+    );
+    const five = game.players.slice(0, 5);
+    const over = GameStateSchema.safeParse({ ...game, count: 6, players: five });
+    expect(over.error?.issues).toContainEqual(
+      expect.objectContaining({
+        path: ["count"],
+        message: "Player count exceeds the player slots",
+      }),
+    );
+  });
+
   it("AC-0001-17: a game saved with six slots loads with ten", () => {
     const game = defaultGame();
     const six = game.players.slice(0, 6).map((p, i) => ({ ...p, name: `P${String(i + 1)}` }));
